@@ -1,3 +1,4 @@
+
 using HospitalAppointmentSystem.Data;
 using HospitalAppointmentSystem.Interfaces.Repositories;
 using HospitalAppointmentSystem.Interfaces.Services;
@@ -43,12 +44,21 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 // Authorization
 builder.Services.AddAuthorization();
 
-// Jeyachandran - Auth & Patient DI
+// Jeyachandran - Authentication & Patient DI
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPatientRepository, PatientRepository>();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
+
+// Deva - Doctor, Department & Schedule DI
+builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+builder.Services.AddScoped<IDoctorScheduleRepository, DoctorScheduleRepository>();
+
+builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
 
 // OpenAPI
 builder.Services.AddOpenApi();

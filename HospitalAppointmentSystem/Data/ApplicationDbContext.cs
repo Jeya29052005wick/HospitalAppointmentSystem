@@ -1,6 +1,6 @@
-﻿using HospitalAppointmentSystem.Models;
+﻿
+using HospitalAppointmentSystem.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection.Emit;
 
 namespace HospitalAppointmentSystem.Data;
 
@@ -12,9 +12,15 @@ public class ApplicationDbContext : DbContext
     {
     }
 
+    // Shared entities - Member 1
     public DbSet<User> Users => Set<User>();
-
     public DbSet<Patient> Patients => Set<Patient>();
+
+    // Doctor and Department entities - Member 2
+    public DbSet<Doctor> Doctors => Set<Doctor>();
+    public DbSet<Department> Departments => Set<Department>();
+    public DbSet<DoctorDepartment> DoctorDepartments => Set<DoctorDepartment>();
+    public DbSet<DoctorSchedule> DoctorSchedules => Set<DoctorSchedule>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -74,6 +80,81 @@ public class ApplicationDbContext : DbContext
 
             entity.HasIndex(p => p.UserId)
                 .IsUnique();
+        });
+
+        // Doctor configuration
+        modelBuilder.Entity<Doctor>(entity =>
+        {
+            entity.HasKey(d => d.DoctorId);
+
+            entity.Property(d => d.LicenseNumber)
+                .IsRequired()
+                .HasMaxLength(50);
+
+            entity.HasIndex(d => d.LicenseNumber)
+                .IsUnique();
+
+            entity.Property(d => d.Specialization)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.Property(d => d.ConsultationFee)
+                .HasPrecision(10, 2);
+
+            entity.HasOne<User>()
+                .WithOne(u => u.Doctor)
+                .HasForeignKey<Doctor>(d => d.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(d => d.UserId)
+                .IsUnique();
+        });
+
+        // Department configuration
+        modelBuilder.Entity<Department>(entity =>
+        {
+            entity.HasKey(d => d.DepartmentId);
+
+            entity.Property(d => d.DepartmentName)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.Property(d => d.Description)
+                .HasMaxLength(300);
+        });
+
+        // Doctor-Department relationship
+        modelBuilder.Entity<DoctorDepartment>(entity =>
+        {
+            entity.HasKey(dd => dd.DoctorDepartmentId);
+
+            entity.HasOne(dd => dd.Doctor)
+                .WithMany(d => d.DoctorDepartments)
+                .HasForeignKey(dd => dd.DoctorId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(dd => dd.Department)
+                .WithMany(d => d.DoctorDepartments)
+                .HasForeignKey(dd => dd.DepartmentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(dd => new { dd.DoctorId, dd.DepartmentId })
+                .IsUnique();
+        });
+
+        // Doctor Schedule configuration
+        modelBuilder.Entity<DoctorSchedule>(entity =>
+        {
+            entity.HasKey(ds => ds.DoctorScheduleId);
+
+            entity.Property(ds => ds.DayOfWeek)
+                .IsRequired()
+                .HasMaxLength(15);
+
+            entity.HasOne(ds => ds.Doctor)
+                .WithMany(d => d.DoctorSchedules)
+                .HasForeignKey(ds => ds.DoctorId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }
