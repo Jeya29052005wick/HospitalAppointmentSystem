@@ -22,6 +22,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<DoctorDepartment> DoctorDepartments => Set<DoctorDepartment>();
     public DbSet<DoctorSchedule> DoctorSchedules => Set<DoctorSchedule>();
 
+    // Appointment entities - Member 3
+    public DbSet<Appointment> Appointments => Set<Appointment>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -82,7 +85,7 @@ public class ApplicationDbContext : DbContext
                 .IsUnique();
         });
 
-        // Doctor configuration
+        // Doctor configuration - Member 2
         modelBuilder.Entity<Doctor>(entity =>
         {
             entity.HasKey(d => d.DoctorId);
@@ -110,7 +113,7 @@ public class ApplicationDbContext : DbContext
                 .IsUnique();
         });
 
-        // Department configuration
+        // Department configuration - Member 2
         modelBuilder.Entity<Department>(entity =>
         {
             entity.HasKey(d => d.DepartmentId);
@@ -123,7 +126,7 @@ public class ApplicationDbContext : DbContext
                 .HasMaxLength(300);
         });
 
-        // Doctor-Department relationship
+        // Doctor-Department relationship - Member 2
         modelBuilder.Entity<DoctorDepartment>(entity =>
         {
             entity.HasKey(dd => dd.DoctorDepartmentId);
@@ -142,7 +145,7 @@ public class ApplicationDbContext : DbContext
                 .IsUnique();
         });
 
-        // Doctor Schedule configuration
+        // Doctor Schedule configuration - Member 2
         modelBuilder.Entity<DoctorSchedule>(entity =>
         {
             entity.HasKey(ds => ds.DoctorScheduleId);
@@ -155,6 +158,46 @@ public class ApplicationDbContext : DbContext
                 .WithMany(d => d.DoctorSchedules)
                 .HasForeignKey(ds => ds.DoctorId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Appointment configuration - Member 3
+        modelBuilder.Entity<Appointment>(entity =>
+        {
+            entity.HasKey(a => a.AppointmentId);
+
+            entity.Property(a => a.PatientId)
+                .IsRequired();
+
+            entity.Property(a => a.DoctorId)
+                .IsRequired();
+
+            entity.Property(a => a.DepartmentId)
+                .IsRequired();
+
+            entity.Property(a => a.AppointmentDate)
+                .IsRequired();
+
+            entity.Property(a => a.StartTime)
+                .IsRequired();
+
+            entity.Property(a => a.EndTime)
+                .IsRequired();
+
+            entity.Property(a => a.Status)
+                .IsRequired()
+                .HasMaxLength(50);
+
+            entity.Property(a => a.Reason)
+                .HasMaxLength(500);
+
+            entity.Property(a => a.CreatedAt)
+                .HasDefaultValueSql("GETUTCDATE()");
+
+            // Patient relationship
+            entity.HasOne<Patient>()
+                .WithMany()
+                .HasForeignKey(a => a.PatientId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }
