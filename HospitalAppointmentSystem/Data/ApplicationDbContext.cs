@@ -1,6 +1,6 @@
-﻿using HospitalAppointmentSystem.Models;
+﻿
+using HospitalAppointmentSystem.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection.Emit;
 
 namespace HospitalAppointmentSystem.Data;
 
@@ -12,9 +12,12 @@ public class ApplicationDbContext : DbContext
     {
     }
 
+    // DbSets
     public DbSet<User> Users => Set<User>();
 
     public DbSet<Patient> Patients => Set<Patient>();
+
+    public DbSet<Appointment> Appointments => Set<Appointment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -74,6 +77,46 @@ public class ApplicationDbContext : DbContext
 
             entity.HasIndex(p => p.UserId)
                 .IsUnique();
+        });
+
+        // Appointment configuration
+        modelBuilder.Entity<Appointment>(entity =>
+        {
+            entity.HasKey(a => a.AppointmentId);
+
+            entity.Property(a => a.PatientId)
+                .IsRequired();
+
+            entity.Property(a => a.DoctorId)
+                .IsRequired();
+
+            entity.Property(a => a.DepartmentId)
+                .IsRequired();
+
+            entity.Property(a => a.AppointmentDate)
+                .IsRequired();
+
+            entity.Property(a => a.StartTime)
+                .IsRequired();
+
+            entity.Property(a => a.EndTime)
+                .IsRequired();
+
+            entity.Property(a => a.Status)
+                .IsRequired()
+                .HasMaxLength(50);
+
+            entity.Property(a => a.Reason)
+                .HasMaxLength(500);
+
+            entity.Property(a => a.CreatedAt)
+                .HasDefaultValueSql("GETUTCDATE()");
+
+            // Patient relationship
+            entity.HasOne<Patient>()
+                .WithMany()
+                .HasForeignKey(a => a.PatientId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

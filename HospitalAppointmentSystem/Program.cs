@@ -1,3 +1,4 @@
+
 using HospitalAppointmentSystem.Data;
 using HospitalAppointmentSystem.Interfaces.Repositories;
 using HospitalAppointmentSystem.Interfaces.Services;
@@ -49,6 +50,10 @@ builder.Services.AddScoped<IPatientRepository, PatientRepository>();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
+
+// Ajith - Appointment DI
+builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 // OpenAPI
 builder.Services.AddOpenApi();
