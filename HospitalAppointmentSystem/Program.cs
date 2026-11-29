@@ -1,4 +1,3 @@
-
 using HospitalAppointmentSystem.Data;
 using HospitalAppointmentSystem.Interfaces.Repositories;
 using HospitalAppointmentSystem.Interfaces.Services;
@@ -13,6 +12,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Controllers
 builder.Services.AddControllers();
+
+// CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
 
 // Database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -68,6 +78,16 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+// Database Migration and Seeding
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+    await context.Database.MigrateAsync();
+
+    await DbSeeder.SeedAsync(context);
+}
+
 // OpenAPI
 if (app.Environment.IsDevelopment())
 {
@@ -76,6 +96,9 @@ if (app.Environment.IsDevelopment())
 
 // Middleware
 app.UseHttpsRedirection();
+
+app.UseCors("AngularFrontend");
+
 app.UseAuthentication();
 app.UseAuthorization();
 
