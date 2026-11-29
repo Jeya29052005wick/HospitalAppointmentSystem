@@ -8,8 +8,6 @@ public static class DbSeeder
 {
     public static async Task SeedAsync(ApplicationDbContext context)
     {
-        await context.Database.EnsureCreatedAsync();
-
         if (await context.Users.AnyAsync(u => u.Role == UserRole.Admin))
         {
             return;
@@ -25,7 +23,8 @@ public static class DbSeeder
             CreatedAt = DateTime.UtcNow
         };
 
-        await context.Users.AddAsync(admin);
+        context.Users.Add(admin);
+
         await context.SaveChangesAsync();
     }
 }

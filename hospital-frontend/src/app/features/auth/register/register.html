@@ -1,0 +1,57 @@
+<p>register works!</p>
+<div class="register-container">
+
+  <div class="register-card">
+
+    <h1>Patient Registration</h1>
+
+    <form (ngSubmit)="register()">
+
+      <label>Full Name</label>
+      <input type="text" name="fullName" [(ngModel)]="fullName" required />
+
+      <label>Email</label>
+      <input type="email" name="email" [(ngModel)]="email" required email />
+
+      <label>Password</label>
+      <input type="password" name="password" [(ngModel)]="password" required minlength="8" />
+
+      <label>Phone Number</label>
+      <input type="tel" name="phoneNumber" [(ngModel)]="phoneNumber" required />
+
+      <label>Date of Birth</label>
+      <input type="date" name="dateOfBirth" [(ngModel)]="dateOfBirth" required />
+
+      <label>Gender</label>
+      <select name="gender" [(ngModel)]="gender" required>
+        <option value="" disabled>Select Gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label>Address</label>
+      <textarea name="address" [(ngModel)]="address" required></textarea>
+
+      <p class="error" *ngIf="errorMessage()">
+        {{ errorMessage() }}
+      </p>
+
+      <p class="success" *ngIf="successMessage()">
+        {{ successMessage() }}
+      </p>
+
+      <button type="submit" [disabled]="isLoading()">
+        {{ isLoading() ? 'Registering...' : 'Register' }}
+      </button>
+
+    </form>
+
+    <p>
+      Already have an account?
+      <a routerLink="/login">Login</a>
+    </p>
+
+  </div>
+
+</div>
